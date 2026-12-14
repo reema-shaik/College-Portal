@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Report</title>
+</head>
+<body>
+
+    <h2>Student Attendance Report</h2>
+
+    <h3>Student Name: {{ student.name }}</h3>
+    <h3>Roll Number: {{ student.roll_number }}</h3>
+
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Subject</th>
+            <th>Total Classes</th>
+            <th>Present Classes</th>
+            <th>Absent Classes</th>
+            <th>Attendance Percentage</th>
+            <th>Eligibility Status</th>
+        </tr>
+
+        {% for item in report %}
+        <tr>
+            <td>{{ item.subject }}</td>
+            <td>{{ item.total_sessions }}</td>
+            <td>{{ item.present_count }}</td>
+            <td>{{ item.absent_count }}</td>
+            <td>{{ item.percentage }}%</td>
+
+            <td>
+                {% if item.percentage < 75 %}
+                    Low Attendance Warning!
+                {% else %}
+                    Eligible
+                {% endif %}
+            </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+            <td colspan="6">No attendance records available.</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

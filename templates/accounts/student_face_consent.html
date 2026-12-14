@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Recognition Consent</title>
+</head>
+<body>
+    <h2>Face Recognition Consent</h2>
+
+    <p>Face recognition is used for student attendance.</p>
+    <p>Your face data will be used for attendance verification.</p>
+    <p>Giving consent is optional. You can use manual attendance instead.</p>
+
+   {% if face_record.consent_given %}
+    <p style="color: green;">You have already given consent.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="consent" value="no">
+        <button type="submit">Withdraw Consent</button>
+    </form>
+
+{% else %}
+    <form method="POST">
+        {% csrf_token %}
+        <label>
+            <input type="checkbox" name="consent" value="yes" required>
+            I voluntarily agree to face recognition attendance.
+        </label>
+        <br><br>
+        <button type="submit">Submit Consent</button>
+    </form>
+{% endif %}
+
+    {% if message %}
+        <p>{{ message }}</p>
+    {% endif %}
+
+    <p><a href="{% url 'student_dashboard' %}">Back to Student Dashboard</a></p>
+</body>
+</html>

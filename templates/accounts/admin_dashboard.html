@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 { color: #243b55; }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px #ddd;
+        }
+        .card h3 { color: #555; font-size: 16px; }
+        .card p {
+            color: #243b55;
+            font-size: 25px;
+            font-weight: bold;
+        }
+        a { display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>College Portal - Admin Dashboard</h1>
+    <p>Welcome to the College Management System</p>
+
+    <div class="dashboard">
+    
+        <div class="card"><h3>Total Students</h3><p>{{ total_students }}</p></div>
+        <div class="card"><h3>Total Departments</h3><p>{{ total_departments }}</p></div>
+        <div class="card"><h3>Total Courses</h3><p>{{ total_courses }}</p></div>
+        <div class="card"><h3>Today's Attendance</h3><p>{{ today_attendance }}</p></div>
+        <div class="card"><h3>Total Fee Collection</h3><p>₹{{ total_fee_collection }}</p></div>
+        <div class="card"><h3>Pending Fees</h3><p>₹{{ pending_fee_amount }}</p></div>
+        <div class="card"><h3>Question Papers</h3><p>{{ total_question_papers }}</p></div>
+        <div class="card"><h3>Students Passed</h3><p>{{ pass_count }}</p></div>
+        <div class="card"><h3>Students Failed</h3><p>{{ fail_count }}</p></div>
+        <div class="card"><h3>Average Feedback Rating</h3><p>{{ average_rating }} / 5</p></div>
+    </div>
+
+    <h2>Examination Results Chart</h2>
+    
+    <h2>Fee Collection Chart</h2>
+
+<div class="card">
+    <canvas id="feeChart"></canvas>
+</div>
+
+<script>
+    const feeChart = document.getElementById('feeChart');
+
+    new Chart(feeChart, {
+        type: 'bar',
+        data: {
+            labels: ['Collected Fees', 'Pending Fees'],
+            datasets: [{
+                label: 'Amount in Rupees',
+                data: [
+                    {{ total_paid }},
+                    {{ pending_fee_amount }}
+                ],
+                backgroundColor: ['#28a745', '#ffc107']
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+</script>
+
+    <div class="card">
+        <canvas id="examChart"></canvas>
+    </div>
+
+    <!-- Chart.js code goes here -->
+
+    <a href="/admin/">Open Django Admin</a>
+
+
+    <h2>Admin Management</h2>
+    <div class="dashboard">
+        <div class="card"><h3>Students</h3><a href="/admin/students/student/">Manage Students</a></div>
+        <div class="card"><h3>Departments</h3><a href="/admin/students/department/">Manage Departments</a></div>
+        <div class="card"><h3>Courses</h3><a href="/admin/students/course/">Manage Courses</a></div>
+        <div class="card"><h3>Subjects</h3><a href="/admin/students/subject/">Manage Subjects</a></div>
+        <div class="card"><h3>Attendance</h3><a href="/admin/students/attendance/">Manage Attendance</a></div>
+        <div class="card"><h3>Fees</h3><a href="/admin/students/studentfee/">Manage Fees</a></div>
+        <div class="card"><h3>Question Papers</h3><a href="/admin/students/questionpaper/">Manage Question Papers</a></div>
+        <div class="card"><h3>Question Bank</h3><a href="/admin/students/questionbank/">Manage Questions</a></div>
+        <div class="card"><h3>Excel Upload</h3><a href="/student-excel-upload/">Upload Students</a></div>
+        <div class="card"><h3>Exam Results Excel Upload</h3><a href="/exam-result-excel-upload/">Upload Exam Results</a></div>
+    </div>
+
+    <h2>Student College Feedback</h2>
+    <div class="card" style="overflow-x:auto;">
+        <table border="1" cellpadding="10" cellspacing="0" width="100%">
+            <tr>
+                <th>Student Name</th>
+                <th>Roll Number</th>
+                <th>Rating</th>
+                <th>Feedback</th>
+                <th>Submitted Date</th>
+            </tr>
+            {% for feedback in feedback_records %}
+            <tr>
+                <td>{{ feedback.student.name }}</td>
+                <td>{{ feedback.student.roll_number }}</td>
+                <td>{{ feedback.rating }} / 5</td>
+                <td>{{ feedback.feedback_text }}</td>
+                <td>{{ feedback.submitted_date|date:"d-m-Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No student feedback submitted yet.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</body>
+</html>

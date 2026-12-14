@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Question Paper Generation</title>
+</head>
+<body>
+    <h2>Smart Question Paper Generation</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method='POST'>
+        {% csrf_token %}
+
+        <label>Paper Title:</label><br>
+        <input type='text' name='paper_title' required>
+        <br><br>
+
+        <label>Course:</label><br>
+        <select name='course' required>
+            <option value=''>Select Course</option>
+            {% for course in courses %}
+                <option value='{{ course.id }}'>{{ course.course_name }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label>Semester:</label><br>
+        <select name='semester' required>
+            <option value=''>Select Semester</option>
+            {% for number in '12345678' %}
+                <option value='{{ number }}'>{{ number }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label>Subject:</label><br>
+        <select name='subject' required>
+            <option value=''>Select Subject</option>
+            {% for subject in subjects %}
+                <option value='{{ subject.id }}'>
+                    {{ subject.course.course_name }} - Sem {{ subject.semester }} - {{ subject.subject_name }}
+                </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label>Unit:</label><br>
+        <input type='number' name='unit' min='1' max='5' required>
+        <br><br>
+
+        <label>Difficulty:</label><br>
+        <select name='difficulty' required>
+            <option value='All'>All Levels</option>
+            <option value='Easy'>Easy</option>
+            <option value='Medium'>Medium</option>
+            <option value='Hard'>Hard</option>
+        </select>
+        <br><br>
+
+        <label>Total Marks:</label><br>
+        <input type='number' name='total_marks' min='1' required>
+        <br><br>
+
+        <label>Duration (Minutes):</label><br>
+        <input type='number' name='duration' min='1' required>
+        <br><br>
+
+        <button type='submit'>Generate Question Paper</button>
+    </form>
+</body>
+</html>

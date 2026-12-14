@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Low Attendance Report</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <h2>Admin - Low Attendance Report</h2>
+    <h3>Students Below 75% Attendance</h3>
+
+    {% if report %}
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Student Name</th>
+            <th>Roll Number</th>
+            <th>Subject</th>
+            <th>Semester</th>
+            <th>Present Classes</th>
+            <th>Total Classes</th>
+            <th>Attendance</th>
+        </tr>
+        {% for item in report %}
+        <tr>
+            <td>{{ item.student }}</td>
+            <td>{{ item.roll_number }}</td>
+            <td>{{ item.subject }}</td>
+            <td>{{ item.semester }}</td>
+            <td>{{ item.present_count }}</td>
+            <td>{{ item.total_sessions }}</td>
+            <td>{{ item.percentage }}%</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No students below 75% attendance.</p>
+    {% endif %}
+</body>
+</html>

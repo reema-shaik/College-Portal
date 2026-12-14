@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.sqlite3
+*.db
+*.bin
+media/
+.env
+venv/
+.venv/
+staticfiles/
+*.sqlite
+*.sqlite3-journal
+*.log
+*.pem
+*.key
+.env.*
+.DS_Store

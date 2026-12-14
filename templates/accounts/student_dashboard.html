@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f5fa;
+            margin: 20px;
+        }
+        .header {
+            background: #173b70;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .card {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            flex: 1 1 130px;
+        }
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        h2 {
+            color: #173b70;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Welcome, {{ student.name }}</h1>
+    <p>Student Dashboard</p>
+    <p>Roll Number: {{ student.roll_number }}</p>
+</div>
+
+<h2>My Profile</h2>
+<div class="card">
+    <p><b>Name:</b> {{ student.name }}</p>
+    <p><b>Email:</b> {{ student.email }}</p>
+    <p><b>Department:</b> {{ student.department }}</p>
+    <p><b>Course:</b> {{ student.course|default:"Not assigned" }}</p>
+    <p><b>Semester:</b> {{ student.semester|default:"Not assigned" }}</p>
+    <p><b>Section:</b> {{ student.section }}</p>
+</div>
+
+<h2>Face Registration Status</h2>
+
+{% if face_consent_given %}
+    <p style="color: green;">Face Recognition Consent: Given ✓</p>
+{% else %}
+    <p style="color: red;">Face Recognition Consent: Not Given</p>
+{% endif %}
+
+<p>
+    <a href="{% url 'student_face_consent' %}">
+        Face Recognition Consent
+    </a>
+</p>
+
+{% if face_registered %}
+    <p style="color: green;">Registered ✓</p>
+    <p>Registration Date: {{ face_record.registered_date|date:"d-m-Y" }}</p>
+
+    {% if face_record.face_image %}
+        <p>Registered Face Photo:</p>
+        <img src="{{ face_record.face_image.url }}"
+             alt="Registered Face"
+             style="width:150px; height:150px; object-fit:cover; border-radius:10px;">
+    {% endif %}
+
+{% else %}
+    <p style="color: red;">Not Registered</p>
+{% endif %}
+
+{% if attendance_shortage %}
+    <p style="color: red; font-weight: bold;">
+        Warning: Your overall attendance is below 75%.
+        Please improve your attendance.
+    </p>
+{% else %}
+    <p style="color: green; font-weight: bold;">
+        Your overall attendance is satisfactory.
+    </p>
+{% endif %}
+
+<h2>Attendance Summary</h2>
+<div class="cards">
+    <div class="card">
+        <h3>{{ total_attendance }}</h3>
+        <p>Total Attendance Records</p>
+    </div>
+    <div class="card">
+        <h3>{{ present_count }}</h3>
+        <p>Present</p>
+    </div>
+    <div class="card">
+        <h3>{{ attendance_percentage }}%</h3>
+        <p>Attendance Percentage</p>
+    </div>
+</div>
+
+<h2>Subject-wise Attendance</h2>
+
+<table>
+    <tr>
+        <th>Subject</th>
+        <th>Total Classes</th>
+        <th>Present</th>
+        <th>Percentage</th>
+        <th>Status</th>
+    </tr>
+
+    {% for item in subject_attendance_list %}
+    <tr>
+        <td>{{ item.subject_name }}</td>
+        <td>{{ item.total }}</td>
+        <td>{{ item.present }}</td>
+        <td>{{ item.percentage }}%</td>
+        <td>
+            {% if item.shortage %}
+                <span style="color:red;">Attendance Shortage</span>
+            {% else %}
+                <span style="color:green;">Good</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">No subject attendance found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>My Attendance Records</h2>
+<table>
+    <tr>
+        <th>Session</th>
+        <th>Status</th>
+        <th>Method</th>
+        <th>Date</th>
+    </tr>
+    {% for record in attendance_records %}
+    <tr>
+        <td>{{ record.session }}</td>
+        <td>{{ record.attendance_status }}</td>
+        <td>{{ record.recognition_method }}</td>
+        <td>{{ record.recorded_date|date:"d-m-Y" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No attendance records found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>My Fee Details</h2>
+<div class="cards">
+    <div class="card">
+        <h3>₹{{ total_fee }}</h3>
+        <p>Total Fee</p>
+    </div>
+    <div class="card">
+        <h3>₹{{ paid_fee }}</h3>
+        <p>Paid Fee</p>
+    </div>
+    <div class="card">
+        <h3>₹{{ pending_fee }}</h3>
+        <p>Pending Fee</p>
+    </div>
+</div>
+
+<table>
+    <tr>
+        <th>Total Fee</th>
+        <th>Paid</th>
+        <th>Status</th>
+        <th>Due Date</th>
+    </tr>
+    {% for fee in fee_records %}
+    <tr>
+        <td>₹{{ fee.total_fee }}</td>
+        <td>₹{{ fee.paid_amount }}</td>
+        <td>{{ fee.payment_status }}</td>
+        <td>{{ fee.due_date|default:"Not assigned" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No fee records found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Payment History</h2>
+<table>
+    <tr>
+        <th>Amount Paid</th>
+        <th>Payment Date</th>
+        <th>Payment Method</th>
+        <th>Transaction ID</th>
+    </tr>
+    {% for payment in fee_payments %}
+    <tr>
+        <td>₹{{ payment.paid_amount }}</td>
+        <td>{{ payment.payment_date|date:'d-m-Y' }}</td>
+        <td>{{ payment.payment_method }}</td>
+        <td>{{ payment.transaction_id|default:'-' }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan='4'>No payment history found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Semester-wise Result Summary</h2>
+<table>
+    <tr>
+        <th>Semester</th>
+        <th>Total Subjects</th>
+        <th>Total Marks</th>
+        <th>Passed</th>
+        <th>Failed</th>
+        <th>Average Marks</th>
+    </tr>
+    {% for summary in semester_summaries %}
+    <tr>
+        <td>{{ summary.semester }}</td>
+        <td>{{ summary.total_subjects }}</td>
+        <td>{{ summary.total_marks }}</td>
+        <td>{{ summary.passed_subjects }}</td>
+        <td>{{ summary.failed_subjects }}</td>
+        <td>{{ summary.average_marks }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan='6'>No semester summary available.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>My Exam Results</h2>
+<table>
+    <tr>
+        <th>Subject</th>
+        <th>Semester</th>
+        <th>Internal</th>
+        <th>External</th>
+        <th>Total</th>
+        <th>Grade</th>
+        <th>Grade Points</th>
+        <th>Credits Earned</th>
+        <th>Result</th>
+    </tr>
+    {% for result in exam_results %}
+    <tr>
+        <td>{{ result.subject }}</td>
+        <td>{{ result.semester }}</td>
+        <td>{{ result.internal_marks }}</td>
+        <td>{{ result.external_marks }}</td>
+        <td>{{ result.total_marks }}</td>
+        <td>{{ result.grade }}</td>
+        <td>{{ result.grade_points }}</td>
+        <td>{{ result.credits_earned }}</td>
+        <td>{{ result.result }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="9">No exam results found.</td></tr>
+    {% endfor %}
+</table>
+
+<p><a href="{% url 'student_feedback' %}">Rate Our College / Submit Feedback</a></p>
+<p><a href="{% url 'student_update_profile' %}">Update My Profile</a></p>
+<p><a href="/student-change-password/">Change Password</a></p>
+<p><a href="{% url 'student_logout' %}">Logout</a></p>
+
+</body>
+</html>

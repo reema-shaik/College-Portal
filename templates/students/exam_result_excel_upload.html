@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Examination Results Excel Upload</title>
+</head>
+<body>
+    <h2>Examination Results Excel Upload</h2>
+
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input
+            type="file"
+            name="excel_file"
+            accept=".xlsx"
+            required
+        >
+        <button type="submit">Upload Examination Results</button>
+    </form>
+
+    <h3>Required Excel Columns</h3>
+    <ul>
+        <li>Roll Number</li>
+        <li>Subject Code</li>
+        <li>Semester</li>
+        <li>Internal Marks</li>
+        <li>External Marks</li>
+    </ul>
+
+    <p>Internal marks: 0 to 40</p>
+    <p>External marks: 0 to 60</p>
+</body>
+</html>

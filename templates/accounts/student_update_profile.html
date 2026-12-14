@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Update Student Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: Arial; background: #f2f5fa; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; max-width: 450px; }
+        input { width: 95%; padding: 10px; margin: 10px 0; }
+        button { background: #173b70; color: white; padding: 12px 20px; border: 0; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Update My Profile</h2>
+        <p>{{ message }}</p>
+        <p>Name: {{ student.name }}</p>
+        <p>Roll Number: {{ student.roll_number }}</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <label>Email Address</label>
+            <input type="email" name="email" value="{{ student.email }}" required>
+            <button type="submit">Update Email</button>
+        </form>
+
+        <p><a href="/student-dashboard/">Back to Dashboard</a></p>
+    </div>
+</body>
+</html>

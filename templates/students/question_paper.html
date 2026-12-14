@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Question Paper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            color: #222;
+        }
+
+        .paper {
+            max-width: 800px;
+            margin: auto;
+            padding: 25px;
+            border: 1px solid #333;
+        }
+
+        h2, h3 {
+            text-align: center;
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+
+        .question {
+            margin: 18px 0;
+            line-height: 1.6;
+        }
+
+        .marks {
+            float: right;
+        }
+
+        @media print {
+            button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="paper">
+
+    <h2>COLLEGE EXAMINATION</h2>
+    <h3>{{ paper.paper_title }}</h3>
+    <h3>{{ paper.subject.subject_name }}</h3>
+
+    <div class="details">
+        <span>Duration: {{ paper.duration_minutes }} minutes</span>
+        <span>Total Marks: {{ paper.total_marks }}</span>
+    </div>
+
+    <hr>
+
+    <h3>Questions</h3>
+
+    {% for item in questions %}
+        <div class="question">
+            <strong>Q{{ item.question_number }}.</strong>
+            {{ item.question.question_text }}
+
+            <span class="marks">
+                [{{ item.question.marks }} Marks]
+            </span>
+        </div>
+    {% empty %}
+        <p>No questions added yet.</p>
+    {% endfor %}
+
+    <hr>
+
+    <hr>
+    <p><strong>Approval Status:</strong> {{ paper.approval_status }}</p>
+    {% if paper.approval_status == 'Approved' %}
+        <a href="{% url 'question_paper_pdf' paper.id %}">Download PDF</a>
+    {% else %}
+        <p>PDF download will be available after admin approval.</p>
+    {% endif %}
+
+    <button onclick="window.print()">Print Question Paper</button>
+
+</div>
+
+</body>
+</html>

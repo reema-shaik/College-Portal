@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>College Fee Payment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {font-family:Arial; margin:15px; background:#f4f6f9;}
+h2 {color:#243b64;}
+.table-container {overflow-x:auto; background:white; padding:10px;}
+table {width:100%; border-collapse:collapse; min-width:1000px;}
+th,td {border:1px solid #ccc; padding:9px; text-align:left;}
+th {background:#243b64; color:white;}
+input,select,button {padding:7px; margin:4px 0;}
+button {background:#176b3a; color:white; border:0; border-radius:4px;}
+</style>
+</head>
+<body>
+<h2>College Fee Payment Management</h2>
+{% if messages %}
+{% for message in messages %}
+<p>{{ message }}</p>
+{% endfor %}
+{% endif %}
+<div class="table-container">
+<table>
+<tr>
+<th>Student</th><th>Roll Number</th><th>Course</th><th>Semester</th>
+<th>Total Fee</th><th>Concession</th><th>Payable Fee</th>
+<th>Paid</th><th>Balance</th><th>Record Payment</th>
+</tr>
+{% for fee in fees %}
+<tr>
+<td>{{ fee.student.name }}</td>
+<td>{{ fee.student.roll_number }}</td>
+<td>{{ fee.fee_structure.course.course_name }}</td>
+<td>{{ fee.fee_structure.semester }}</td>
+<td>{{ fee.total_fee }}</td>
+<td>{{ fee.concession_amount }}</td>
+<td>{{ fee.payable_fee }}</td>
+<td>{{ fee.paid_amount }}</td>
+<td>{{ fee.balance_amount }}</td>
+<td>
+{% if fee.balance_amount > 0 %}
+<form method="POST" action="{% url 'record_fee_payment' %}">
+{% csrf_token %}
+<input type="hidden" name="fee_id" value="{{ fee.id }}">
+<input type="number" name="paid_amount" min="0.01" max="{{ fee.balance_amount }}" step="0.01" placeholder="Amount" required>
+<select name="payment_method" required>
+<option value="">Select Method</option>
+<option value="Cash">Cash</option>
+<option value="UPI">UPI</option>
+<option value="Online">Online</option>
+<option value="Card">Card</option>
+</select>
+<input type="text" name="transaction_id" placeholder="Transaction ID (optional)">
+<button type="submit">Record Payment & Get Receipt</button>
+</form>
+{% else %}
+Paid in full
+{% endif %}
+</td>
+</tr>
+{% empty %}
+<tr><td colspan="10">No student fee records found.</td></tr>
+{% endfor %}
+</table>
+</div>
+</body>
+</html>

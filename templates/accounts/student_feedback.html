@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>College Feedback</title>
+    <style>
+        body { font-family: Arial; background: #f2f5fa; margin: 20px; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 25px; border-radius: 10px; }
+        h2 { color: #173b70; }
+        textarea { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 10px; }
+        button { background: #173b70; color: white; padding: 12px 20px; border: none; border-radius: 5px; margin-top: 15px; }
+        .message { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>College Ratings and Feedback</h2>
+    <p>Welcome, {{ student.name }}</p>
+
+    {% if success %}
+        <p class="message">{{ success }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <h3>Rate Your College</h3>
+        <label><input type="radio" name="rating" value="1"> 1 Star</label><br>
+        <label><input type="radio" name="rating" value="2"> 2 Stars</label><br>
+        <label><input type="radio" name="rating" value="3"> 3 Stars</label><br>
+        <label><input type="radio" name="rating" value="4"> 4 Stars</label><br>
+        <label><input type="radio" name="rating" value="5"> 5 Stars</label><br>
+
+        <h3>Your Feedback</h3>
+        <textarea name="feedback_text" rows="5" placeholder="Write your feedback here..."></textarea>
+
+        <button type="submit">Submit Feedback</button>
+    </form>
+
+    <p><a href="/student-dashboard/">Back to Student Dashboard</a></p>
+</div>
+</body>
+</html>

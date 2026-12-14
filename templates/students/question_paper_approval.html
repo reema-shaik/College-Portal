@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head><title>Question Paper Approval</title></head>
+<body>
+<h2>Question Paper Approval</h2>
+{% for paper in papers %}
+<div>
+<h3>{{ paper.paper_title }}</h3>
+<p>Subject: {{ paper.subject.subject_name }}</p>
+<p>Status: {{ paper.approval_status }}</p>
+<form method='post' action='{% url "update_question_paper_approval" paper.id %}'>
+{% csrf_token %}
+<button name='approval_status' value='Approved'>Approve</button>
+<button name='approval_status' value='Rejected'>Reject</button>
+</form>
+{% if paper.approval_status == 'Approved' %}
+<a href='{% url "question_paper_pdf" paper.id %}'>Download PDF</a>
+{% endif %}
+</div><hr>
+{% empty %}
+<p>No question papers found.</p>
+{% endfor %}
+</body>
+</html>

@@ -1,0 +1,350 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Recognition Attendance</title>
+    <script defer src="{% static 'face-api/face-api.min.js' %}"></script>
+</head>
+<body>
+
+    <form id="csrf-form">
+        {% csrf_token %}
+    </form>
+
+    <h2>Face Recognition Attendance</h2>
+    <form method="get">
+    <label for="student-select">Select Student:</label>
+
+    <select
+        id="student-select"
+        name="roll_number"
+        onchange="this.form.submit()"
+    >
+        <option value="">Select Student</option>
+
+        {% for item in students %}
+            <option
+                value="{{ item.roll_number }}"
+                {% if student and student.roll_number == item.roll_number %}selected{% endif %}
+            >
+                {{ item.name }} ({{ item.roll_number }})
+            </option>
+        {% endfor %}
+    </select>
+</form>
+    <p>Capture student photo using camera.</p>
+    {% if student %}
+    <h3>Registered Student Photo</h3>
+
+<p>{{ student.name }} ({{ student.roll_number }})</p>
+<input type="hidden" id="roll-number"
+       value="{{ student.roll_number }}">
+
+<label for="session-id">Select Attendance Session:</label>
+
+<select id="session-id">
+    <option value="">Select Subject</option>
+
+    {% for session in sessions %}
+        <option value="{{ session.id }}">
+            {{ session.subject.subject_name }} -{{ session.session_date }}
+            
+        </option>
+    {% endfor %}
+</select>
+
+{% if face_record.face_image %}
+    
+    <img id="registered-photo"
+     src="{{ face_record.face_image.url }}"
+         width="320"
+         alt="Registered student photo">
+{% else %}
+    <p>No registered photo found.</p>
+{% endif %}
+
+    <video id="camera" width="320" height="240"
+           autoplay playsinline></video>
+
+    <br><br>
+
+    <button onclick="startCamera()" type="button">
+        Start Camera
+    </button>
+
+    <button onclick="capturePhoto()" type="button">
+        Capture Photo
+    </button>
+
+    <br><br>
+
+    <canvas id="photo" width="320" height="240"></canvas>
+
+<button type="button" onclick="registerFaceEmbedding()">
+    Register/Update Face Embedding
+</button>
+<p id="embedding-status"></p>
+
+<p id="model-status">Loading face recognition models...</p>
+<h3>Face Matching Result</h3>
+<p id="match-status">Waiting for photo capture...</p>
+<button id="attendance-button"
+        onclick="saveAttendance()"
+        type="button"
+        disabled>
+    Mark Attendance
+</button>
+
+<script>
+let modelsLoaded = false;
+    async function loadFaceModels() {
+        try {
+            const modelPath = "{% static 'face-api/models' %}";
+
+            await faceapi.nets.tinyFaceDetector.loadFromUri(modelPath);
+            await faceapi.nets.faceLandmark68TinyNet.loadFromUri(modelPath);
+            await faceapi.nets.faceRecognitionNet.loadFromUri(modelPath);
+
+            document.getElementById("model-status").innerText =
+                "Face recognition models loaded successfully!";
+                modelsLoaded = true;
+                
+        } catch (error) {
+            document.getElementById("model-status").innerText =
+                "Model loading failed: " + error.message;
+            console.error(error);
+        }
+    }
+
+    window.addEventListener("load", loadFaceModels);
+</script>
+    <script>
+        async function startCamera() {
+            try {
+                const stream =
+                    await navigator.mediaDevices.getUserMedia({
+                        video: true
+                    });
+
+                document.getElementById("camera").srcObject = stream;
+
+            } catch (error) {
+                alert("Camera access failed: " + error.message);
+            }
+        }
+
+
+async function registerFaceEmbedding() {
+    const status = document.getElementById("embedding-status");
+    const registeredPhoto = document.getElementById("registered-photo");
+    const rollNumber = document.getElementById("roll-number").value;
+
+    if (!modelsLoaded) {
+        status.innerText = "Please wait for face models to load.";
+        return;
+    }
+
+    if (!registeredPhoto || !registeredPhoto.complete ||
+        registeredPhoto.naturalWidth === 0) {
+        status.innerText = "Registered photo is not available.";
+        return;
+    }
+
+    status.innerText = "Extracting registered face descriptor...";
+
+    try {
+        const options = new faceapi.TinyFaceDetectorOptions({
+            inputSize: 416,
+            scoreThreshold: 0.1
+        });
+
+        const faceResult = await faceapi
+            .detectSingleFace(registeredPhoto, options)
+            .withFaceLandmarks(true)
+            .withFaceDescriptor();
+
+        if (!faceResult) {
+            status.innerText = "No face detected in registered photo.";
+            return;
+        }
+
+        const descriptor = Array.from(faceResult.descriptor);
+        const csrfToken = document.querySelector(
+            '[name=csrfmiddlewaretoken]'
+        ).value;
+
+        const response = await fetch(
+            "{% url 'save_face_embedding' %}",
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": csrfToken
+                },
+                body: new URLSearchParams({
+                    roll_number: rollNumber,
+                    descriptor: JSON.stringify(descriptor)
+                })
+            }
+        );
+
+        const data = await response.json();
+        status.innerText = data.message;
+
+    } catch (error) {
+        status.innerText = "Embedding registration failed: " + error.message;
+        console.error(error);
+    }
+}
+
+
+let capturedDescriptor = null;
+
+async function capturePhoto() {
+    const camera = document.getElementById("camera");
+    const photo = document.getElementById("photo");
+    const context = photo.getContext("2d");
+    const registeredPhoto = document.getElementById("registered-photo");
+    const result = document.getElementById("match-status");
+    const attendanceButton = document.getElementById("attendance-button");
+attendanceButton.disabled = true;
+
+    if (!camera.srcObject) {
+        result.innerText = "Please start the camera first!";
+        return;
+    }
+
+    if (!modelsLoaded)  {
+        result.innerText = "Please wait for models to load!";
+        return;
+    }
+
+    context.drawImage(camera, 0, 0, 320, 240);
+    result.innerText = "Checking face...";
+
+    try {
+        const options = new faceapi.TinyFaceDetectorOptions({
+    inputSize: 416,
+    scoreThreshold: 0.1
+});
+
+       result.innerText = "Checking captured photo...";
+
+const capturedResult = await faceapi
+    .detectSingleFace(photo, options)
+    .withFaceLandmarks(true)
+    .withFaceDescriptor();
+
+if (!capturedResult) {
+    capturedDescriptor = null;
+    result.innerText = "No face detected in captured photo!";
+    return;
+}
+
+capturedDescriptor = Array.from(capturedResult.descriptor);
+
+result.innerText = "Checking registered photo...";
+
+const registeredResult = await faceapi
+    .detectSingleFace(registeredPhoto, options)
+    .withFaceLandmarks(true)
+    .withFaceDescriptor();
+
+        if (!registeredResult) {
+            capturedDescriptor = null;
+            result.innerText = "No face detected in registered photo!";
+            return;
+        }
+
+        const distance = faceapi.euclideanDistance(
+            registeredResult.descriptor,
+            capturedResult.descriptor
+        );
+
+        if (distance < 0.6) {
+    result.innerText = "Face matched successfully! You can mark attendance.";
+
+    const confidence = 1 - distance;
+    
+
+    attendanceButton.dataset.confidence = confidence.toString();
+    
+    attendanceButton.disabled = false;
+
+} else {
+    capturedDescriptor = null;
+    result.innerText = "Face does not match!";
+    attendanceButton.disabled = true;
+}
+
+    } catch (error) {
+        result.innerText = "Face matching error: " + error.message;
+        console.error(error);
+    }
+}
+
+async function saveAttendance() {
+    const button = document.getElementById("attendance-button");
+    const result = document.getElementById("match-status");
+
+    const rollNumber = document.getElementById("roll-number").value;
+    const sessionId = document.getElementById("session-id").value;
+    if (!sessionId) {
+    result.innerText = "Please select an attendance session!";
+    button.disabled = false;
+    return;
+}
+    const descriptor = capturedDescriptor;
+
+    if (!descriptor) {
+        result.innerText = "Please capture and match your face first!";
+        button.disabled = true;
+        return;
+    }
+
+    const csrfToken = document.querySelector(
+        '[name=csrfmiddlewaretoken]'
+    ).value;
+
+    button.disabled = true;
+    result.innerText = "Saving attendance...";
+
+    try {
+        const response = await fetch(
+            "{% url 'save_face_attendance' %}",
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": csrfToken
+                },
+                body: new URLSearchParams({
+                    roll_number: rollNumber,
+                    session_id: sessionId,
+                    descriptor: JSON.stringify(descriptor)
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        result.innerText = data.message;
+
+        if (!data.success) {
+            button.disabled = false;
+        }
+
+    } catch (error) {
+        result.innerText = "Error saving attendance: " + error.message;
+        button.disabled = false;
+    }
+}
+ 
+  </script>
+  {% else %}
+<p>Please select a student to start face attendance.</p>
+{% endif %}
+</body>
+</html>
